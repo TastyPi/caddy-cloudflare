@@ -1,21 +1,25 @@
 name: Dependabot auto-merge
 on:
   pull_request:
-    types: [opened, reopened, labeled]
+    # One run for each update: Dependabot labels its pull request once, as it opens it.
+    types: [labeled]
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
 jobs:
   dependabot:
     runs-on: ubuntu-latest
-    if: ${{github.actor == 'dependabot[bot]' && contains(github.event.pull_request.labels.*.name, 'docker')}}
+    if: ${{github.actor == 'dependabot[bot]' && github.event.label.name == 'docker'}}
     steps:
-      - name: Approve a PR
+      - name: Merge the update and build its image
+        # GitHub starts no workflow for a merge made with this token, so the merge alone would build nothing.
         run: |
-          gh pr merge --auto --squash "$PR_URL"
           gh pr review --approve "$PR_URL"
+          gh pr merge --squash "$PR_URL"
+          gh workflow run release.yml --repo "$GITHUB_REPOSITORY"
         env:
           PR_URL: ${{github.event.pull_request.html_url}}
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
