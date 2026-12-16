@@ -1,0 +1,19 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "assignees": ["TastyPi"],
+  "packageRules": [
+    {
+      "description": [
+        "An update waits until both of the new version's images are published, whichever comes first",
+        "Each version has a branch of its own, so that one image each of two versions never counts as both",
+        "Renovate merges it after the Build check has passed; GitHub's own auto-merge would not wait for that check"
+      ],
+      "matchPackageNames": ["caddy"],
+      "minimumGroupSize": 2,
+      "branchTopic": "caddy-{{newMajor}}.{{newMinor}}.{{newPatch}}",
+      "automerge": true,
+      "platformAutomerge": false
+    }
+  ]
+}
